@@ -1,39 +1,93 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { addMovie } from "../api";
+import axios from "axios";
 
 function AddMoviePage() {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    title: "",
-    genre: "",
-    description: "",
-    poster_url: "",
-    rating: "",
-  });
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const [title, setTitle] = useState("");
+  const [genre, setGenre] = useState("");
+  const [description, setDescription] = useState("");
+  const [posterUrl, setPosterUrl] = useState("");
+  const [rating, setRating] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await addMovie(formData);
-    navigate("/");
+
+    try {
+      await axios.post("http://localhost:5000/movies", {
+        title,
+        genre,
+        description,
+        posterUrl,
+        rating,
+      });
+
+      alert("Movie Added Successfully!");
+      setTitle("");
+      setGenre("");
+      setDescription("");
+      setPosterUrl("");
+      setRating("");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to add movie");
+    }
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
-      <h1 className="text-3xl mb-6">Add Movie</h1>
+    <div className="max-w-3xl mx-auto mt-10">
+      <h1 className="text-center text-3xl font-bold mb-10">Add Movie</h1>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input name="title" onChange={handleChange} placeholder="Title" className="input" />
-        <input name="genre" onChange={handleChange} placeholder="Genre" className="input" />
-        <textarea name="description" onChange={handleChange} placeholder="Description" className="input" />
-        <input name="poster_url" onChange={handleChange} placeholder="Poster URL" className="input" />
-        <input name="rating" onChange={handleChange} placeholder="Rating" className="input" />
+      <form onSubmit={handleSubmit} className="space-y-6">
 
-        <button className="bg-blue-600 text-white px-6 py-2 rounded-lg">
+        <input
+          type="text"
+          placeholder="Title"
+          className="w-full p-3 border rounded-lg"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
+
+        <input
+          type="text"
+          placeholder="Genre"
+          className="w-full p-3 border rounded-lg"
+          value={genre}
+          onChange={(e) => setGenre(e.target.value)}
+          required
+        />
+
+        <textarea
+          placeholder="Description"
+          className="w-full p-3 border rounded-lg"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          required
+        />
+
+        <input
+          type="text"
+          placeholder="Poster URL"
+          className="w-full p-3 border rounded-lg"
+          value={posterUrl}
+          onChange={(e) => setPosterUrl(e.target.value)}
+        />
+
+        <input
+          type="number"
+          step="0.1"
+          min="0"
+          max="10"
+          placeholder="Rating"
+          className="w-full p-3 border rounded-lg"
+          value={rating}
+          onChange={(e) => setRating(e.target.value)}
+          required
+        />
+
+        <button
+          type="submit"
+          className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"
+        >
           Add Movie
         </button>
       </form>
